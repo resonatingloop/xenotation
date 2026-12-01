@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Convert whole numbers into tic xenotation and explore its rules.">
+  <title>Tic Xenotation Calculator</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="engraving.js"></script>
+  <script defer src="calculator.js"></script>
+</head>
+<body>
+<header><div class="bar wrap">
+  <a class="brand" href="./index.html"><span class="seal" aria-hidden="true">(:)</span> Xenotation</a>
+  <nav aria-label="Main"><a href="./index.html" aria-current="page">Calculator</a><a href="#rules">Rules</a><a href="./about.html">About</a></nav>
+</div></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="title">
+    <canvas class="engraving" aria-hidden="true"></canvas>
+    <div class="intro"><h1 id="title">Tic Xenotation</h1>
+    <p>Write a number in tics and parentheses.<br>Its prime factors give it shape.</p></div>
+  </section>
+  <section class="instrument" aria-label="Tic xenotation calculator">
+    <div class="entry">
+      <label class="label" for="decimal">Decimal input</label>
+      <input id="decimal" value="55" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="range error">
+      <div id="range">Whole numbers from 0 to 1,000,000.</div>
+      <div id="error" role="status"></div>
+      <div class="examples"><span>Try</span><button type="button" data-number="7">7</button><button type="button" data-number="55">55</button><button type="button" data-number="127">127</button><button type="button" data-number="709">709</button></div>
+    </div>
+    <div class="reading">
+      <div class="result-head"><h2 class="label">Tic xenotation</h2>
+      <button type="button" id="copy" command="--copy" commandfor="notation"><span class="copy-icon" aria-hidden="true"></span> Copy</button></div>
+      <div aria-live="polite" aria-atomic="true"><div id="notation"></div><div id="derivation"></div></div>
+      <div class="copy-status" role="status" id="copy-status"></div>
+    </div>
+  </section>
+  <noscript>Enable JavaScript to convert a number and copy its notation.</noscript>
+  <section id="rules" class="rules">
+    <h2>The rules</h2>
+    <div class="rule-grid">
+      <article><div class="sample">:</div><h3>The tic</h3><p>A single tic stands for two, the first prime. Here, a colon writes the tic as plain text.</p></article>
+      <article><div class="sample">:(:)</div><h3>Multiplication</h3><p>Read neighboring forms as factors. A tic beside the form for three gives six.</p></article>
+      <article><div class="sample">(::)</div><h3>Implexion</h3><p>Parentheses take you to the prime at the enclosed index. Two tics make four, so wrapping them gives seven, the fourth prime.</p></article>
+    </div>
+    <details><summary>How do zero and one work?</summary><p>Land records a deplex operator, <code>(-P)</code>, which steps back along the prime indices. The extended matrix writes one as <code>(-P):</code> and zero as <code>((-P)):</code>.</p></details>
+  </section>
+</main>
+<footer class="wrap"><span>Tic Xenotation</span><a href="./about.html">About the notation</a></footer>
+</body></html>
