@@ -9,7 +9,7 @@ header{border-bottom:1px solid var(--line)}
 .bar{min-height:70px}
 a{color:inherit;text-underline-offset:.24em}
 .brand{gap:.65rem;text-decoration:none;font:1.65rem var(--serif)}
-.seal{display:grid;place-items:center;border:1px solid #ba835e;border-radius:50%;width:32px;height:32px;color:var(--copper);font:1.3rem/1 var(--serif)}
+.seal{display:block;flex:none}
 nav{gap:1.7rem;align-self:stretch}
 nav a{align-content:center;color:var(--sub);font-size:.9rem;text-decoration:none;position:relative}
 nav [aria-current]{color:var(--ink)}

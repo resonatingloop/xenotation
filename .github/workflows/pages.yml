@@ -27,7 +27,7 @@ jobs:
       - name: Collect calculator files
         run: |
           mkdir -p dist/assets
-          cp index.html about.html style.css xenotation.js calculator.js engraving.js LICENSE dist/
+          cp index.html about.html style.css xenotation.js calculator.js engraving.js seal.svg LICENSE dist/
           cp assets/instrument-serif.ttf assets/instrument-serif-license.txt dist/assets/
           # A returning browser may still have the previous release's styles and scripts.
           sed -E -i "s/((href|src)=\"[^\"]+\.(css|js))\"/\1?v=${GITHUB_SHA}\"/g" dist/index.html dist/about.html
