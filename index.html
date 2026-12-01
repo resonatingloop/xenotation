@@ -3,10 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Convert whole numbers into tic xenotation and explore its rules.">
+  <meta name="description" content="Convert between decimal numbers and tic xenotation and explore its rules.">
   <title>Tic Xenotation Calculator</title>
   <link rel="stylesheet" href="style.css">
   <script defer src="engraving.js"></script>
+  <script defer src="xenotation.js"></script>
   <script defer src="calculator.js"></script>
 </head>
 <body>
@@ -21,15 +22,20 @@
     <p>Write a number in tics and parentheses.<br>Its prime factors give it shape.</p></div>
   </section>
   <section class="instrument" aria-label="Tic xenotation calculator">
+    <fieldset class="direction">
+      <legend class="sr-only">Conversion direction</legend>
+      <input class="sr-only" type="radio" name="direction" id="write" value="write" checked><label for="write">Decimal → tic</label>
+      <input class="sr-only" type="radio" name="direction" id="read" value="read"><label for="read">Tic → decimal</label>
+    </fieldset>
     <div class="entry">
-      <label class="label" for="decimal">Decimal input</label>
-      <input id="decimal" value="55" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" aria-describedby="range error">
+      <label class="label" for="source">Decimal input</label>
+      <input id="source" value="55" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" autocapitalize="none" autocorrect="off" aria-describedby="range error">
       <div id="range">Whole numbers from 0 to 1,000,000.</div>
       <div id="error" role="status"></div>
-      <div class="examples"><span>Try</span><button type="button" data-number="7">7</button><button type="button" data-number="55">55</button><button type="button" data-number="127">127</button><button type="button" data-number="709">709</button></div>
+      <div class="examples"><span>Try</span><button type="button" data-example>7</button><button type="button" data-example>55</button><button type="button" data-example>127</button><button type="button" data-example>709</button></div>
     </div>
     <div class="reading">
-      <div class="result-head"><h2 class="label">Tic xenotation</h2>
+      <div class="result-head"><h2 class="label" id="result-label">Tic xenotation</h2>
       <button type="button" id="copy" command="--copy" commandfor="notation"><span class="copy-icon" aria-hidden="true"></span> Copy</button></div>
       <div aria-live="polite" aria-atomic="true"><div id="notation"></div><div id="derivation"></div></div>
       <div class="copy-status" role="status" id="copy-status"></div>

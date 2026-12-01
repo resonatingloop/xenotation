@@ -1,81 +1,80 @@
-// Keep a sorted prime table. A prime's one-based position is its TX index.
-const limit = 1_000_000;
-const primes = [];
-
-function buildPrimes() {
-  const composite = new Uint8Array(limit + 1);
-  for (let n = 2; n <= limit; n++) {
-    if (composite[n]) continue;
-    primes.push(n);
-    for (let multiple = n * n; multiple <= limit; multiple += n) {
-      composite[multiple] = 1;
-    }
-  }
-}
-
-function factors(n) {
-  const result = [];
-  for (const prime of primes) {
-    if (prime * prime > n) break;
-    while (n % prime === 0) {
-      result.push(prime);
-      n /= prime;
-    }
-  }
-  if (n > 1) result.push(n);
-  return result;
-}
-
-function primeIndex(prime) {
-  let low = 0;
-  let high = primes.length - 1;
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2);
-    if (primes[middle] < prime) low = middle + 1;
-    else high = middle;
-  }
-  return low + 1;
-}
-
-function encode(n) {
-  if (n === 0) return '((-P)):';
-  if (n === 1) return '(-P):';
-  return factors(n).map(p => p === 2 ? ':' : '(' + encode(primeIndex(p)) + ')').join('');
-}
-
-const input = document.querySelector('#decimal');
+const input = document.querySelector('#source');
 const notation = document.querySelector('#notation');
 const explanation = document.querySelector('#derivation');
 const error = document.querySelector('#error');
 const copyButton = document.querySelector('#copy');
 const statusMessage = document.querySelector('#copy-status');
-const examples = document.querySelectorAll('[data-number]');
+const examples = document.querySelectorAll('[data-example]');
 let revision = 0;
 let timer;
 let lastFeedback = '';
+
+const modes = {
+  write: {
+    label: 'Decimal input', result: 'Tic xenotation', keyboard: 'numeric',
+    help: 'Whole numbers from 0 to 1,000,000.', examples: ['7', '55', '127', '709']
+  },
+  read: {
+    label: 'Tic input', result: 'Decimal result', keyboard: 'text',
+    help: 'Use colons or tic dots (•) and parentheses.', examples: [':(:)', '(:):', '(::)', '((:))']
+  }
+};
+let mode = 'write';
+const drafts = {write: input.value, read: ''};
+let current;
+
+function convertDecimal(raw) {
+  const n = Number(raw);
+  if (!/^\d+$/.test(raw) || n > limit) return {error: 'Enter a whole number within the range above.'};
+  const parts = factors(n);
+  let detail;
+  if (n < 2) detail = n + ' · deplex form';
+  else if (n === 2) detail = '2 · the first prime';
+  else if (parts.length === 1) detail = n + ' · prime at index ' + primeIndex(n);
+  else detail = n + ' = ' + parts.join(' × ');
+  return {value: encode(n), detail};
+}
 
 function render() {
   revision++;
   clearTimeout(timer);
   statusMessage.textContent = '';
   const raw = input.value.trim();
-  const n = Number(raw);
-  const valid = /^\d+$/.test(raw) && n <= limit;
+  current = mode === 'read' ? decode(raw) : convertDecimal(raw);
+  const valid = current.value !== undefined;
   copyButton.disabled = !valid;
   input.setAttribute('aria-invalid', String(Boolean(raw) && !valid));
-  error.textContent = raw && !valid ? 'Enter a whole number within the range above.' : '';
+  error.textContent = raw && !valid ? current.error : '';
+  notation.textContent = valid ? String(current.value) : '—';
+  explanation.textContent = valid ? current.detail : '';
   for (const button of examples) {
-    button.classList.toggle('current', valid && Number(button.dataset.number) === n);
+    button.classList.toggle('current', button.textContent === raw);
   }
-  notation.textContent = valid ? encode(n) : '—';
-  if (!valid) explanation.textContent = raw ? 'Awaiting a valid input' : 'Enter a whole number';
-  else if (n < 2) explanation.textContent = n + ' · deplex form';
-  else {
-    const parts = factors(n);
-    if (n === 2) explanation.textContent = '2 · the first prime';
-    else if (parts.length === 1) explanation.textContent = n + ' · prime at index ' + primeIndex(n);
-    else explanation.textContent = n + ' = ' + parts.join(' × ');
+}
+
+function selectMode(next) {
+  drafts[mode] = input.value;
+  // Carry the result across while preserving equivalent spellings the reader typed.
+  if (current && current.value !== undefined) {
+    const previous = next === 'read' ? decode(drafts.read) : convertDecimal(drafts.write.trim());
+    const sameValue = next === 'read'
+      ? previous.value === Number(input.value)
+      : Number(drafts.write) === current.value && previous.value !== undefined;
+    if (!sameValue) drafts[next] = String(current.value);
   }
+  mode = next;
+  const config = modes[mode];
+  input.value = drafts[mode];
+  input.inputMode = config.keyboard;
+  document.querySelector('label[for="source"]').textContent = config.label;
+  document.querySelector('#range').textContent = config.help;
+  document.querySelector('#result-label').textContent = config.result;
+  examples.forEach((button, i) => { button.textContent = config.examples[i]; });
+  render();
+}
+
+for (const radio of document.querySelectorAll('input[name="direction"]')) {
+  radio.addEventListener('change', () => selectMode(radio.value));
 }
 
 async function copyNotation() {
@@ -111,9 +110,15 @@ if ('CommandEvent' in window && 'commandForElement' in HTMLButtonElement.prototy
 input.addEventListener('input', render);
 for (const button of examples) {
   button.addEventListener('click', () => {
-    input.value = button.dataset.number;
+    input.value = button.textContent;
     render();
   });
 }
-buildPrimes();
-render();
+if (new URLSearchParams(location.search).get('mode') === 'read') {
+  drafts.read = '(::)';
+  document.querySelector('#read').checked = true;
+  selectMode('read');
+} else {
+  document.querySelector('#write').checked = true;
+  render();
+}

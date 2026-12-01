@@ -21,10 +21,13 @@ jobs:
       - name: checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Verify both conversion directions
+        run: node --test tests/xenotation.test.cjs
+
       - name: Collect calculator files
         run: |
           mkdir -p dist/assets
-          cp index.html about.html style.css calculator.js engraving.js LICENSE dist/
+          cp index.html about.html style.css xenotation.js calculator.js engraving.js LICENSE dist/
           cp assets/instrument-serif.ttf assets/instrument-serif-license.txt dist/assets/
 
       - name: upload static artifact
