@@ -29,6 +29,8 @@ jobs:
           mkdir -p dist/assets
           cp index.html about.html style.css xenotation.js calculator.js engraving.js LICENSE dist/
           cp assets/instrument-serif.ttf assets/instrument-serif-license.txt dist/assets/
+          # A returning browser may still have the previous release's styles and scripts.
+          sed -E -i "s/((href|src)=\"[^\"]+\.(css|js))\"/\1?v=${GITHUB_SHA}\"/g" dist/index.html dist/about.html
 
       - name: upload static artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5
